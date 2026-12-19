@@ -1,0 +1,7 @@
+[
+  {"id":"velo","name":"Vélo course Van Rysel","price":5000,"desc":"Vélo course pour que Basile fuse en course","order":1},
+  {"id":"voyage","name":"Voyage de noces en Grèce","price":2800,"desc":"Une semaine dans les Cyclades, entre plages et petits villages blancs.","order":2},
+  {"id":"cafe","name":"Machine à café","price":450,"desc":"Pour des petits-déjeuners à deux, tous les matins.","order":2},
+  {"id":"table","name":"Service de table","price":280,"desc":"Pour recevoir famille et amis à la maison.","order":2},
+  {"id":"weekend","name":"Week-end en amoureux","price":350,"desc":"Une escapade pour notre premier anniversaire de mariage.","order":4}
+]

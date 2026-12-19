@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Comptes Google admins : ajoutez l'adresse de Justine ici si besoin.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['basile.bb.bertrand@gmail.com'];
+    }
+
+    // Réglages, cadeaux et photos : lisibles par tous, modifiables par les admins.
+    match /config/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /gifts/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /photos/{id}   { allow read: if true; allow write: if isAdmin(); }
+
+    // Participations : montant public (pour les jauges), créées par les invités
+    // uniquement "en attente", validées ou refusées par les admins.
+    match /pledges/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['giftId','giftName','amount','status','createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 1 && request.resource.data.amount <= 20000
+        && request.resource.data.giftId is string && request.resource.data.giftId.size() <= 60
+        && request.resource.data.giftName is string && request.resource.data.giftName.size() <= 120
+        && request.resource.data.createdAt is string;
+      allow update, delete: if isAdmin();
+    }
+
+    // Nom et message de l'invité : visibles des admins seulement.
+    match /pledgeInfo/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['name','msg'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 400;
+      allow update, delete: if isAdmin();
+    }
+  }
+}
